@@ -1,0 +1,760 @@
+--- Extracting Chapter 3 from Giuseppe Bonaccorso, “Machine Learning Algorithms”, 2nd Edition, Packt, 2018 S.pdf ---
+
+[Page 44]
+Important Elements in Machine Learning
+[ 28 ]
+Cross-validation and other techniques that we're going to discuss in the next chapters can
+easily show how our model works with test samples never seen during the training phase.
+That way, it would be possible to assess the generalization ability in a broader context
+(remember that we're not working with all possible values, but always with a subset that
+should reflect the original distribution).
+However, a generic rule of thumb says that a residual error is always necessary to
+guarantee a good generalization ability, while a model that shows a validation accuracy of
+99.999... percent on training samples is almost surely overfitted and will likely be unable to
+predict correctly when never-seen input samples are provided.
+Error measures
+In general, when working with a supervised scenario, we define a non-negative error
+measure em which takes two arguments (expected and predicted output) and allows us to
+compute a total error value over the whole dataset (made up of n samples):
+This value is also implicitly dependent on the specific hypothesis H through the parameter
+set, therefore optimizing the error implies finding an optimal hypothesis (considering the 
+hardness of many optimization problems, this is not the absolute best one, but an acceptable
+approximation). In many cases, it's useful to consider the mean square error (MSE):
+
+
+==================================================
+
+[Page 45]
+Important Elements in Machine Learning
+[ 29 ]
+Its initial value represents a starting point over the surface of a n-variables function. A
+generic training algorithm has to find the global minimum or a point quite close to it
+(there's always a tolerance to avoid an excessive number of iterations and a consequent risk
+of overfitting). This measure is also called loss function because its value must be
+minimized through an optimization problem. When it's easy to determine an element which
+must be maximized, the corresponding loss function will be its reciprocal.
+Another useful loss function is called zero-one-loss and it's particularly efficient for binary
+classifications (also for one-vs-rest multiclass strategy):
+This function is implicitly an indicator and can be easily adopted in loss functions based on
+the probability of misclassification.
+A helpful interpretation of a generic (and continuous) loss function can be expressed in
+terms of potential energy:
+The predictor is like a ball upon a rough surface: starting from a random point where
+energy (=error) is usually rather high, it must move until it reaches a stable equilibrium
+point where its energy (relative to the global minimum) is null. In the following figure,
+there's a schematic representation of some different situations:
+
+==================================================
+
+[Page 46]
+Important Elements in Machine Learning
+[ 30 ]
+Just like in the physical situation, the starting point is stable without any external
+perturbation, so to start the process, it's needed to provide initial kinetic energy. However,
+if such an energy is strong enough, then after descending over the slope the ball cannot stop
+in the global minimum. The residual kinetic energy can be enough to overcome the ridge
+and reach the right valley. If there are not other energy sources, the ball gets trapped in the
+plain valley and cannot move anymore. There are many techniques that have been
+engineered to solve this problem and avoid local minima. However, every situation must
+always be carefully analyzed to understand what level of residual energy (or error) is
+acceptable, or whether it's better to adopt a different strategy. We're going to discuss some
+of them in the next chapters.
+PAC learning
+In many cases machine learning seems to work seamlessly, but is there any way to
+determine formally the learnability of a concept? In 1984, the computer scientist L. Valiant
+proposed a mathematical approach to determine whether a problem is learnable by a
+computer. The name of this technique is PAC, or probably approximately correct.
+
+==================================================
+
+[Page 47]
+Important Elements in Machine Learning
+[ 31 ]
+The original formulation (you can read it in Valiant L., A Theory of the Learnable,
+Communications of the ACM, Vol. 27, No. 11 , Nov. 1984) is based on a particular hypothesis,
+however, without a considerable loss of precision, we can think about a classification
+problem where an algorithm A has to learn a set of concepts. In particular, a concept is a
+subset of input patterns X which determine the same output element. Therefore, learning a
+concept (parametrically) means minimizing the corresponding loss function restricted to a
+specific class, while learning all possible concepts (belonging to the same universe), means
+finding the minimum of a global loss function.
+However, given a problem, we have many possible (sometimes, theoretically infinite)
+hypotheses and a probabilistic trade-off is often necessary. For this reason, we accept good
+approximations with high probability based on a limited number of input elements and
+produced in polynomial time.
+Therefore, an algorithm A can learn the class C of all concepts (making them PAC learnable)
+if it's able to find a hypothesis H with a procedure O(n
+k
+) so that A, with a probability p, can
+classify all patterns correctly with a maximum allowed error me. This must be valid for all
+statistical distributions on X and for a number of training samples which must be greater
+than or equal to a minimum value depending only on p and me.
+The constraint to computation complexity is not a secondary matter, in fact, we expect our
+algorithms to learn efficiently in a reasonable time also when the problem is quite complex.
+An exponential time could lead to computational explosions when the datasets are too large
+or the optimization starting point is very far from an acceptable minimum. Moreover, it's
+important to remember the so-called curse of dimensionality, which is an effect that often
+happens in some models where training or prediction time is proportional (not always
+linearly) to the dimensions, so when the number of features increases, the performance of
+the models (that can be reasonable when the input dimensionality is small) gets
+dramatically reduced. Moreover, in many cases, in order to capture the full expressivity, it's
+necessary to have a very large dataset and without enough training data, the approximation
+can become problematic (this is called Hughes phenomenon). For these reasons, looking for
+polynomial-time algorithms is more than a simple effort, because it can determine the
+success or the failure of a machine learning problem. For these reasons, in the next chapters,
+we're going to introduce some techniques that can be used to efficiently reduce the
+dimensionality of a dataset without a problematic loss of information.
+
+==================================================
+
+[Page 48]
+Important Elements in Machine Learning
+[ 32 ]
+Statistical learning approaches
+Imagine that you need to design a spam-filtering algorithm starting from this initial (over-
+simplistic) classification based on two parameters:
+Parameter Spam emails (X1) Regular emails (X2)
+p1 - Contains > 5 blacklisted words 80 20
+p2 - Message length < 20 characters 75 25
+We have collected 200 email messages (X) (for simplicity, we consider p1 and p2 mutually
+exclusive) and we need to find a couple of probabilistic hypotheses (expressed in terms of p1
+and p2), to determine:
+We also assume the conditional independence of both terms (it means that hp1 and hp2
+contribute conjunctly to spam in the same way as they were alone).
+For example, we could think about rules (hypotheses) like: "If there are more than five
+blacklisted words" or "If the message is less than 20 characters in length" then "the
+probability of spam is high" (for example, greater than 50 percent). However, without
+assigning probabilities, it's difficult to generalize when the dataset changes (like in a real
+world antispam filter). We also want to determine a partitioning threshold (such as green,
+yellow, and red signals) to help the user in deciding what to keep and what to trash.
+As the hypotheses are determined through the dataset X, we can also write (in a discrete
+form):
+
+
+==================================================
+
+[Page 49]
+Important Elements in Machine Learning
+[ 33 ]
+In this example, it's quite easy to determine the value of each term. However, in general, it's
+necessary to introduce the Bayes formula (which will be discussed in Chapter 6, Naive
+Bayes):
+The proportionality is necessary to avoid the introduction of the marginal probability P(X),
+which acts only as a normalization factor (remember that in a discrete random variable, the
+sum of all possible probability outcomes must be equal to 1).
+In the previous equation, the first term is called a posteriori (which comes after) probability,
+because it's determined by a marginal Apriori (which comes first) probability multiplied by
+a factor which is called likelihood. To understand the philosophy of such an approach, it's
+useful to take a simple example: tossing a fair coin. Everybody knows that the marginal
+probability of each face is equal to 0.5, but who decided that? It's a theoretical consequence
+of logic and probability axioms (a good physicist would say that it's never 0.5 because of
+several factors that we simply discard). After tossing the coin 100 times, we observe the
+outcomes and, surprisingly, we discover that the ratio between heads and tails is slightly
+different (for example, 0.46). How can we correct our estimation? The term called
+likelihood measures how much our actual experiments confirm the Apriori hypothesis and
+determines another probability (a posteriori) which reflects the actual situation. The
+likelihood, therefore, helps us in correcting our estimation dynamically, overcoming the
+problem of a fixed probability.
+In Chapter 6, Naive Bayes, dedicated to naive Bayes algorithms, we're going to discuss these
+topics deeply and implement a few examples with scikit-learn, however, it's useful to
+introduce here two statistical learning approaches which are very diffused. Refer to Russel
+S., Norvig P., Artificial Intelligence: A Modern Approach, Pearson for further information.
+
+==================================================
+
+[Page 50]
+Important Elements in Machine Learning
+[ 34 ]
+MAP learning
+When selecting the right hypothesis, a Bayesian approach is normally one of the best
+choices, because it takes into account all the factors and, as we'll see, even if it's based on
+conditional independence, such an approach works perfectly when some factors are
+partially dependent. However, its complexity (in terms of probabilities) can easily grow
+because all terms must always be taken into account. For example, a real coin is a very short
+cylinder, so, in tossing a coin, we should also consider the probability of even. Let's say, it's
+0.001. It means that we have three possible outcomes: P(head) = P(tail) = (1.0 - 0.001) / 2.0 and
+P(even) = 0.001. The latter event is obviously unlikely, but in Bayesian learning it must be
+considered (even if it'll be squeezed by the strength of the other terms).
+An alternative is picking the most probable hypothesis in terms of a posteriori probability:
+This approach is called MAP (maximum a posteriori) and it can really simplify the scenario
+when some hypotheses are quite unlikely (for example, in tossing a coin, a MAP hypothesis
+will discard P(even)). However, it still does have an important drawback: it depends on
+Apriori probabilities (remember that maximizing the a posteriori implies considering also
+the Apriori). As Russel and Norvig (Russel S., Norvig P., Artificial Intelligence: A Modern
+Approach, Pearson) pointed out, this is often a delicate part of an inferential process, because
+there's always a theoretical background which can drive to a particular choice and exclude
+others. In order to rely only on data, it's necessary to have a different approach.
+Maximum-likelihood learning
+We have defined likelihood as a filtering term in the Bayes formula. In general, it has the
+form of:
+
+
+==================================================
+
+[Page 51]
+Important Elements in Machine Learning
+[ 35 ]
+Here the first term expresses the actual likelihood of a hypothesis, given a dataset X. As you
+can imagine, in this formula there are no more Apriori probabilities, so, maximizing it
+doesn't imply accepting a theoretical preferential hypothesis, nor considering unlikely ones.
+A very common approach, known as expectation-maximization and used in many
+algorithms (we're going to see an example in logistic regression), is split into two main
+parts:
+Determining a log-likelihood expression based on model parameters (they will be
+optimized accordingly)
+Maximizing it until residual error is small enough
+A log-likelihood (normally called L) is a useful trick that can simplify gradient calculations.
+A generic likelihood expression is:
+As all parameters are inside hi, the gradient is a complex expression which isn't very
+manageable. However our goal is maximizing the likelihood, but it's easier minimizing its
+reciprocal:
+This can be turned into a very simple expression by applying natural logarithm (which is
+monotonic):
+
+
+==================================================
+
+[Page 52]
+Important Elements in Machine Learning
+[ 36 ]
+The last term is a summation which can be easily derived and used in most of the
+optimization algorithms. At the end of this process, we can find a set of parameters which
+provides the maximum likelihood without any strong statement about prior distributions.
+This approach can seem very technical, but its logic is really simple and intuitive. To
+understand how it works, I propose a simple exercise, which is part of Gaussian mixture
+technique discussed also in Russel S., Norvig P., Artificial Intelligence: A Modern Approach,
+Pearson.
+Let's consider 100 points drawn from a Gaussian distribution with zero mean and a
+standard deviation equal to 2.0 (quasi-white noise made of independent samples):
+import numpy as np
+nb_samples = 100
+X_data = np.random.normal(loc=0.0, scale=np.sqrt(2.0), size=nb_samples)
+The plot is shown next:
+
+
+==================================================
+
+[Page 53]
+Important Elements in Machine Learning
+[ 37 ]
+In this case, there's no need for a deep exploration (we know how they are generated),
+however, after restricting the hypothesis space to the Gaussian family (the most suitable
+considering only the graph), we'd like to find the best value for mean and variance. First of
+all, we need to compute the log-likelihood (which is rather simple thanks to the exponential
+function):
+A simple Python implementation is provided next (for ease of use, there's only a single
+array which contains both mean (0) and variance (1)):
+def negative_log_likelihood(v):
+  l = 0.0
+  f1 = 1.0 / np.sqrt(2.0 * np.pi * v[1])
+  f2 = 2.0 * v[1]
+  for x in X_data:
+    l += np.log(f1 * np.exp(-np.square(x - v[0]) / f2))
+ return -l
+Then we need to find its minimum (in terms of mean and variance) with any of the
+available methods (gradient descent or another numerical optimization algorithm). For
+example, using the scipy minimization function, we can easily get:
+from scipy.optimize import minimize
+>>> minimize(fun=negative_log_likelihood, x0=[0.0, 1.0])
+ fun: 172.33380423827057
+ hess_inv: array([[ 0.01571807,  0.02658017],
+       [ 0.02658017,  0.14686427]])
+      jac: array([  0.00000000e+00,  -1.90734863e-06])
+  message: 'Optimization terminated successfully.'
+     nfev: 52
+      nit: 9
+     njev: 13
+   status: 0
+  success: True
+        x: array([ 0.04088792,  1.83822255])
+
+==================================================
+
+[Page 54]
+Important Elements in Machine Learning
+[ 38 ]
+A graph of the negative log-likelihood function is plotted next. The global minimum of this
+function corresponds to an optimal likelihood given a certain distribution. It doesn't mean
+that the problem has been completely solved, because the first step of this algorithm is
+determining an expectation, which must be always realistic. The likelihood function,
+however, is quite sensitive to wrong distributions because it can easily get close to zero
+when the probabilities are low. For this reason, maximum-likelihood (ML) learning is often
+preferable to MAP learning, which needs Apriori distributions and can fail when they are
+not selected in the most appropriate way:
+This approach has been applied to a specific distribution family (which is indeed very easy
+to manage), but it also works perfectly when the model is more complex. Of course, it's
+always necessary to have an initial awareness about how the likelihood should be
+determined because more than one feasible family can generate the same dataset. In all
+these cases, Occam's razor is the best way to proceed: the simplest hypothesis should be
+considered first. If it doesn't fit, an extra level of complexity can be added to our model. As
+we'll see, in many situations, the easiest solution is the winning one, and increasing the
+number of parameters or using a more detailed model can only add noise and a higher
+possibility of overfitting.
+
+==================================================
+
+[Page 55]
+Important Elements in Machine Learning
+[ 39 ]
+SciPy (h t t p s ://w w w . s c i p y . o r g ) is a set of high-end scientific and data-
+oriented libraries available for Python. It includes NumPy, Pandas, and many
+other useful frameworks. If you want to read more about Python scientific
+computing, refer to Johansson R., Numerical Python, Apress or Landau R. H.,
+Pàez M. J., Bordeianu C. C., Computational Physics. Problem Solving with Python,
+Wiley-VCH.
+Elements of information theory
+A machine learning problem can also be analyzed in terms of information transfer or
+exchange. Our dataset is composed of n features, which are considered independent (for
+simplicity, even if it's often a realistic assumption) drawn from n different statistical
+distributions. Therefore, there are n probability density functions pi(x) which must be
+approximated through other n qi(x) functions. In any machine learning task, it's very 
+important to understand how two corresponding distributions diverge and what is the
+amount of information we lose when approximating the original dataset.
+The most useful measure is called entropy:
+This value is proportional to the uncertainty of X and it's measured in bits (if the logarithm
+has another base, this unit can change too). For many purposes, a high entropy is
+preferable, because it means that a certain feature contains more information. For example,
+in tossing a coin (two possible outcomes), H(X) = 1 bit, but if the number of outcomes
+grows, even with the same probability, H(X) also does because of a higher number of
+different values and therefore increased variability. It's possible to prove that for a Gaussian
+distribution (using natural logarithm):
+So, the entropy is proportional to the variance, which is a measure of the amount of
+information carried by a single feature. In the next chapter, we're going to discuss a method
+for feature selection based on variance threshold. Gaussian distributions are very common,
+so this example can be considered just as a general approach to feature filtering: low
+variance implies low information level and a model could often discard all those features.
+
+==================================================
+
+[Page 56]
+Important Elements in Machine Learning
+[ 40 ]
+In the following figure, there's a plot of H(X) for a Gaussian distribution expressed in nats
+(which is the corresponding unit measure when using natural logarithms):
+For example, if a dataset is made up of some features whose variance (here it's more
+convenient talking about standard deviation) is bounded between 8 and 10 and a few with
+STD < 1.5, the latter could be discarded with a limited loss in terms of information. These
+concepts are very important in real-life problems when large datasets must be cleaned and
+processed in an efficient way.
+If we have a target probability distribution p(x), which is approximated by another
+distribution q(x), a useful measure is cross-entropy between p and q (we are using the
+discrete definition as our problems must be solved using numerical computations):
+
+
+==================================================
+
+[Page 57]
+Important Elements in Machine Learning
+[ 41 ]
+If the logarithm base is 2, it measures the number of bits requested to decode an event
+drawn from P when using a code optimized for Q. In many machine learning problems, we
+have a source distribution and we need to train an estimator to be able to identify correctly
+the class of a sample. If the error is null, P = Q and the cross-entropy is minimum
+(corresponding to the entropy H(P)). However, as a null error is almost impossible when 
+working with Q, we need to pay a price of H(P, Q) bits, to determine the right class starting
+from a prediction. Our goal is often to minimize it, so to reduce this price under a threshold
+that cannot alter the predicted output if not paid. In other words, think about a binary
+output and a sigmoid function: we have a threshold of 0.5 (this is the maximum price we can
+pay) to identify the correct class using a step function (0.6 -> 1, 0.1 -> 0, 0.4999 -> 0, and so
+on). As we're not able to pay this price, since our classifier doesn't know the original
+distribution, it's necessary to reduce the cross-entropy under a tolerable noise-robustness
+threshold (which is always the smallest achievable one).
+In order to understand how a machine learning approach is performing, it's also useful to
+introduce a conditional entropy or the uncertainty of X given the knowledge of Y:
+Through this concept, it's possible to introduce the idea of mutual information, which is the
+amount of information shared by both variables and therefore, the reduction of uncertainty
+about X provided by the knowledge of Y:
+Intuitively, when X and Y are independent, they don't share any information. However, in
+machine learning tasks, there's a very tight dependence between an original feature and its
+prediction, so we want to maximize the information shared by both distributions. If the
+conditional entropy is small enough (so Y is able to describe X quite well), the mutual
+information gets close to the marginal entropy H(X), which measures the amount of
+information we want to learn.
+An interesting learning approach based on the information theory, called Minimum
+Description Length (MDL), is discussed in Russel S., Norvig P., Artificial Intelligence: A
+Modern Approach, Pearson, where I suggest you look for any further information about these
+topics.
+
+==================================================
+
+[Page 58]
+Important Elements in Machine Learning
+[ 42 ]
+References
+Russel S., Norvig P., Artificial Intelligence: A Modern Approach, Pearson
+Valiant L., A Theory of the Learnable, Communications of the ACM, Vol. 27, No. 11
+(Nov. 1984)
+Hastie T., Tibshirani R., Friedman J., The Elements of Statistical Learning: Data
+Mining, Inference and, Prediction, Springer
+Aleksandrov A.D., Kolmogorov A.N, Lavrent'ev M.A., Mathematics: Its contents,
+Methods, and Meaning, Courier Corporation
+Summary
+In this chapter, we have introduced some main concepts about machine learning. We
+started with some basic mathematical definitions, to have a clear view about data formats,
+standards, and kind of functions. This notation will be adopted in all the other chapters and
+it's also the most diffused in technical publications. We discussed how scikit-learn
+seamlessly works with multi-class problems, and when a strategy is preferable to another.
+The next step was the introduction of some fundamental theoretical concepts about
+learnability. The main questions we tried to answer were: how can we decide if a problem
+can be learned by an algorithm and what is the maximum precision we can achieve. PAC
+learning is a generic but powerful definition that can be adopted when defining the
+boundaries of an algorithm. A PAC learnable problem, in fact, is not only manageable by a
+suitable algorithm but is also fast enough to be computed in polynomial time. Then we
+introduced some common statistical learning concepts, in particular, MAP and maximum
+likelihood learning approaches. The former tries to pick the hypothesis which maximizes
+the a posteriori probability, while the latter works the likelihood, looking for the hypothesis
+that best fits the data. This strategy is one of the most diffused in many machine learning
+problems because it's not affected by Apriori probabilities and it's very easy to implement
+in many different contexts. We also gave a physical interpretation of a loss function as an
+energy function. The goal of a training algorithm is to always try to find the global
+minimum point, which corresponds to the deepest valley in the error surface. At the end of
+this chapter, there was a brief introduction to information theory and how we can
+reinterpret our problems in terms of information gain and entropy. Every machine learning
+approach should work to minimize the amount of information needed to start from
+prediction and recover original (desired) outcomes.
+
+==================================================
+
+[Page 59]
+Important Elements in Machine Learning
+[ 43 ]
+In the next chapter, we're going to discuss the fundamental concepts of feature engineering,
+which is the first step in almost every machine learning pipeline. We're going to show how
+to manage different kinds of data (numerical and categorical) and how it's possible to
+reduce the dimensionality without a dramatic loss of information.
+
+==================================================
+
+[Page 60]
+3
+Feature Selection and Feature
+Engineering
+Feature engineering is the first step in a machine learning pipeline and involves all the
+techniques adopted to clean existing datasets, increase their signal-noise ratio, and reduce
+their dimensionality. Most algorithms have strong assumptions about the input data, and
+their performances can be negatively affected when raw datasets are used. Moreover, the
+data is seldom isotropic; there are often features that determine the general behavior of a
+sample, while others that are correlated don't provide any additional pieces of information.
+So, it's important to have a clear view of a dataset and know the most common algorithms
+used to reduce the number of features or select only the best ones.
+scikit-learn toy datasets
+scikit-learn provides some built-in datasets that can be used for testing purposes. They're all
+available in the package sklearn.datasets and have a common structure: the data
+instance variable contains the whole input set X while target contains the labels for
+classification or target values for regression. For example, considering the Boston house
+pricing dataset (used for regression), we have:
+from sklearn.datasets import load_boston
+>>> boston = load_boston()
+>>> X = boston.data
+>>> Y = boston.target
+>>> X.shape
+(506, 13)
+>>> Y.shape
+
+==================================================
+
+[Page 61]
+Feature Selection and Feature Engineering
+[ 45 ]
+(506,)
+In this case, we have 506 samples with 13 features and a single target value. In this book,
+we're going to use it for regressions and the MNIST handwritten digit dataset
+(load_digits()) for classification tasks. scikit-learn also provides functions for creating
+dummy datasets from scratch: make_classification(), make_regression(), and
+make_blobs() (particularly useful for testing cluster algorithms). They're very easy to use
+and in many cases, it's the best choice to test a model without loading more complex
+datasets.
+Visit h t t p ://s c i k i t - l e a r n . o r g /s t a b l e /d a t a s e t s / for further
+information.
+The MNIST dataset provided by scikit-learn is limited for obvious reasons.
+If you want to experiment with the original one, refer to the website
+managed by Y. LeCun, C. Cortes, C. Burges: h t t p ://y a n n . l e c u n . c o m /e x d
+b /m n i s t /. Here you can download a full version made up of 70,000
+handwritten digits already split into training and test sets.
+Creating training and test sets
+When a dataset is large enough, it's a good practice to split it into training and test sets; the 
+former to be used for training the model and the latter to test its performances. In the
+following figure, there's a schematic representation of this process:
+
+
+==================================================
+
+[Page 62]
+Feature Selection and Feature Engineering
+[ 46 ]
+There are two main rules in performing such an operation:
+Both datasets must reflect the original distribution
+The original dataset must be randomly shuffled before the split phase in order to
+avoid a correlation between consequent elements
+With scikit-learn, this can be achieved using the train_test_split() function:
+from sklearn.model_selection import train_test_split
+>>> X_train, X_test, Y_train, Y_test = train_test_split(X, Y,
+test_size=0.25, random_state=1000)
+The parameter test_size (as well as training_size) allows specifying the percentage of
+elements to put into the test/training set. In this case, the ratio is 75 percent for training and
+25 percent for the test phase. Another important parameter is random_state which can
+accept a NumPy RandomState generator or an integer seed. In many cases, it's important to
+provide reproducibility for the experiments, so it's also necessary to avoid using different
+seeds and, consequently, different random splits:
+My suggestion is to always use the same number (it can also be 0 or
+completely omitted), or define a global RandomState which can be passed
+to all requiring functions.
+from sklearn.utils import check_random_state
+>>> rs = check_random_state(1000)
+<mtrand.RandomState at 0x12214708>
+>>> X_train, X_test, Y_train, Y_test = train_test_split(X, Y,
+test_size=0.25, random_state=rs)
+In this way, if the seed is kept equal, all experiments have to lead to the same results and
+can be easily reproduced in different environments by other scientists.
+For further information about NumPy random number generation, visit h t
+t p s ://d o c s . s c i p y . o r g /d o c /n u m p y /r e f e r e n c e /g e n e r a t e d /n u m p y . r a n d o
+m . R a n d o m S t a t e . h t m l .
+
+==================================================
+
+[Page 63]
+Feature Selection and Feature Engineering
+[ 47 ]
+Managing categorical data
+In many classification problems, the target dataset is made up of categorical labels which
+cannot immediately be processed by any algorithm. An encoding is needed and scikit-learn
+offers at least two valid options. Let's consider a very small dataset made of 10 categorical
+samples with two features each:
+import numpy as np
+>>> X = np.random.uniform(0.0, 1.0, size=(10, 2))
+>>> Y = np.random.choice(('Male','Female'), size=(10))
+>>> X[0]
+array([ 0.8236887 ,  0.11975305])
+>>> Y[0]
+'Male'
+The first option is to use the LabelEncoder class, which adopts a dictionary-oriented
+approach, associating to each category label a progressive integer number, that is an index
+of an instance array called classes_:
+from sklearn.preprocessing import LabelEncoder
+>>> le = LabelEncoder()
+>>> yt = le.fit_transform(Y)
+>>> print(yt)
+[0 0 0 1 0 1 1 0 0 1]
+>>> le.classes_array(['Female', 'Male'], dtype='|S6')
+The inverse transformation can be obtained in this simple way:
+>>> output = [1, 0, 1, 1, 0, 0]
+>>> decoded_output = [le.classes_[i] for i in output]
+['Male', 'Female', 'Male', 'Male', 'Female', 'Female']
+This approach is simple and works well in many cases, but it has a drawback: all labels are
+turned into sequential numbers. A classifier which works with real values will then
+consider similar numbers according to their distance, without any concern for semantics.
+For this reason, it's often preferable to use so-called one-hot encoding, which binarizes the
+data. For labels, it can be achieved using the LabelBinarizer class:
+from sklearn.preprocessing import LabelBinarizer
+>>> lb = LabelBinarizer()
+>>> Yb = lb.fit_transform(Y)
+array([[1],
+
+==================================================
+
+[Page 64]
+Feature Selection and Feature Engineering
+[ 48 ]
+       [0],
+       [1],
+       [1],
+       [1],
+       [1],
+       [0],
+       [1],
+       [1],
+       [1]])
+>>> lb.inverse_transform(Yb)
+array(['Male', 'Female', 'Male', 'Male', 'Male', 'Male', 'Female', 'Male',
+       'Male', 'Male'], dtype='|S6')
+In this case, each categorical label is first turned into a positive integer and then
+transformed into a vector where only one feature is 1 while all the others are 0. It means, for
+example, that using a softmax distribution with a peak corresponding to the main class can
+be easily turned into a discrete vector where the only non-null element corresponds to the
+right class. For example:
+import numpy as np
+>>> Y = lb.fit_transform(Y)
+array([[0, 1, 0, 0, 0],
+       [0, 0, 0, 1, 0],
+       [1, 0, 0, 0, 0]])
+>>> Yp = model.predict(X[0])
+array([[0.002, 0.991, 0.001, 0.005, 0.001]])
+>>> Ypr = np.round(Yp)
+array([[ 0.,  1.,  0.,  0.,  0.]])
+>>> lb.inverse_transform(Ypr)
+array(['Female'], dtype='|S6')
+Another approach to categorical features can be adopted when they're structured like a list
+of dictionaries (not necessarily dense, they can have values only for a few features). For
+example:
+data = [
+   { 'feature_1': 10.0, 'feature_2': 15.0 },
+   { 'feature_1': -5.0, 'feature_3': 22.0 },
+   { 'feature_3': -2.0, 'feature_4': 10.0 }
+]
+
+==================================================
+
+[Page 65]
+Feature Selection and Feature Engineering
+[ 49 ]
+In this case, scikit-learn offers the classes DictVectorizer and FeatureHasher; they both
+produce sparse matrices of real numbers that can be fed into any machine learning model.
+The latter has a limited memory consumption and adopts MurmurHash 3 (read h t t p s ://e
+n . w i k i p e d i a . o r g /w i k i /M u r m u r H a s h , for further information). The code for these two 
+methods is shown as follows:
+from sklearn.feature_extraction import DictVectorizer, FeatureHasher
+>>> dv = DictVectorizer()
+>>> Y_dict = dv.fit_transform(data)
+>>> Y_dict.todense()
+matrix([[ 10.,  15.,   0.,   0.],
+        [ -5.,   0.,  22.,   0.],
+        [  0.,   0.,  -2.,  10.]])
+>>> dv.vocabulary_
+{'feature_1': 0, 'feature_2': 1, 'feature_3': 2, 'feature_4': 3}
+>>> fh = FeatureHasher()
+>>> Y_hashed = fh.fit_transform(data)
+>>> Y_hashed.todense()
+matrix([[ 0.,  0.,  0., ...,  0.,  0.,  0.],
+        [ 0.,  0.,  0., ...,  0.,  0.,  0.],
+        [ 0.,  0.,  0., ...,  0.,  0.,  0.]])
+In both cases, I suggest you read the original scikit-learn documentation to know all
+possible options and parameters.
+When working with categorical features (normally converted into positive integers through
+LabelEncoder), it's also possible to filter the dataset in order to apply one-hot encoding
+using the OneHotEncoder class. In the following example, the first feature is a binary index
+which indicates 'Male' or 'Female':
+from sklearn.preprocessing import OneHotEncoder
+>>> data = [
+   [0, 10],
+   [1, 11],
+   [1, 8],
+   [0, 12],
+   [0, 15]
+]
+>>> oh = OneHotEncoder(categorical_features=[0])
+>>> Y_oh = oh.fit_transform(data1)
+
+==================================================
+
+[Page 66]
+Feature Selection and Feature Engineering
+[ 50 ]
+>>> Y_oh.todense()
+matrix([[  1.,   0.,  10.],
+        [  0.,   1.,  11.],
+        [  0.,   1.,   8.],
+        [  1.,   0.,  12.],
+        [  1.,   0.,  15.]])
+Considering that these approaches increase the number of values (also exponentially with
+binary versions), all the classes adopt sparse matrices based on SciPy implementation. See h
+t t p s ://d o c s . s c i p y . o r g /d o c /s c i p y - 0. 18. 1/r e f e r e n c e /s p a r s e . h t m l for further
+information.
+Managing missing features
+Sometimes a dataset can contain missing features, so there are a few options that can be
+taken into account:
+Removing the whole line
+Creating sub-model to predict those features
+Using an automatic strategy to input them according to the other known values
+The first option is the most drastic one and should be considered only when the dataset is
+quite large, the number of missing features is high, and any prediction could be risky. The
+second option is much more difficult because it's necessary to determine a supervised
+strategy to train a model for each feature and, finally, to predict their value. Considering all
+pros and cons, the third option is likely to be the best choice. scikit-learn offers the class
+Imputer, which is responsible for filling the holes using a strategy based on the mean
+(default choice), median, or frequency (the most frequent entry will be used for all the
+missing ones).
+The following snippet shows an example using the three approaches (the default value for a
+missing feature entry is NaN. However, it's possible to use a different placeholder through
+the parameter missing_values):
+from sklearn.preprocessing import Imputer
+>>> data = np.array([[1, np.nan, 2], [2, 3, np.nan], [-1, 4, 2]])
+>>> imp = Imputer(strategy='mean')
+>>> imp.fit_transform(data)
+array([[ 1. ,  3.5,  2. ],
+       [ 2. ,  3. ,  2. ],
+       [-1. ,  4. ,  2. ]])
+
+==================================================
+
+[Page 67]
+Feature Selection and Feature Engineering
+[ 51 ]
+>>> imp = Imputer(strategy='median')
+>>> imp.fit_transform(data)
+array([[ 1. ,  3.5,  2. ],
+       [ 2. ,  3. ,  2. ],
+       [-1. ,  4. ,  2. ]])
+>>> imp = Imputer(strategy='most_frequent')
+>>> imp.fit_transform(data)
+array([[ 1.,  3.,  2.],
+       [ 2.,  3.,  2.],
+       [-1.,  4.,  2.]])
+Data scaling and normalization
+A generic dataset (we assume here that it is always numerical) is made up of different
+values which can be drawn from different distributions, having different scales and,
+sometimes, there are also outliers. A machine learning algorithm isn't naturally able to
+distinguish among these various situations, and therefore, it's always preferable to
+standardize datasets before processing them. A very common problem derives from having
+a non-zero mean and a variance greater than one. In the following figure, there's a
+comparison between a raw dataset and the same dataset scaled and centered:
+This result can be achieved using the StandardScaler class:
+from sklearn.preprocessing import StandardScaler
+>>> ss = StandardScaler()
+>>> scaled_data = ss.fit_transform(data)
+
+==================================================
+
+[Page 68]
+Feature Selection and Feature Engineering
+[ 52 ]
+It's possible to specify if the scaling process must include both mean and standard deviation
+using the parameters with_mean=True/False and with_std=True/False (by default
+they're both active). If you need a more powerful scaling feature, with a superior control on
+outliers and the possibility to select a quantile range, there's also the class RobustScaler.
+Here are some examples with different quantiles:
+from sklearn.preprocessing import RubustScaler
+>>> rb1 = RobustScaler(quantile_range=(15, 85))
+>>> scaled_data1 = rb1.fit_transform(data)
+>>> rb1 = RobustScaler(quantile_range=(25, 75))
+>>> scaled_data1 = rb1.fit_transform(data)
+>>> rb2 = RobustScaler(quantile_range=(30, 60))
+>>> scaled_data2 = rb2.fit_transform(data)
+The results are shown in the following figures:
+
+
+==================================================
+
+[Page 69]
+Feature Selection and Feature Engineering
+[ 53 ]
+Other options include MinMaxScaler and MaxAbsScaler, which scale data by removing
+elements that don't belong to a given range (the former) or by considering a maximum
+absolute value (the latter).
+scikit-learn also provides a class for per-sample normalization, Normalizer. It can apply
+max, l1 and l2 norms to each element of a dataset. In a Euclidean space, they are defined in
+the following way:
+An example of every normalization is shown next:
+from sklearn.preprocessing import Normalizer
+>>> data = np.array([1.0, 2.0])
+>>> n_max = Normalizer(norm='max')
+>>> n_max.fit_transform(data.reshape(1, -1))
+[[ 0.5, 1. ]]
+>>> n_l1 = Normalizer(norm='l1')
+>>> n_l1.fit_transform(data.reshape(1, -1))
+[[ 0.33333333,  0.66666667]]
+>>> n_l2 = Normalizer(norm='l2')
+>>> n_l2.fit_transform(data.reshape(1, -1))
+[[ 0.4472136 ,  0.89442719]]
+
+==================================================
+
+[Page 70]
+Feature Selection and Feature Engineering
+[ 54 ]
+Feature selection and filtering
+An unnormalized dataset with many features contains information proportional to the
+independence of all features and their variance. Let's consider a small dataset with three
+features, generated with random Gaussian distributions:
+
+
+==================================================
